@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+vendor
+runtime
+web/assets/*
+!web/assets/.gitignore
+config/google-service-account.json

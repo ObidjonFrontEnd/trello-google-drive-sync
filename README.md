@@ -76,6 +76,40 @@ ngrok http 8000
 проверку подписи `X-Trello-Webhook` входящих вызовов. Без него подпись не проверяется — ок для
 локального теста, но для публичного окружения стоит задать.
 
+## Развёртывание на собственном сервере
+
+Production Compose рассчитан на Linux-сервер с Docker Compose (например, Oracle Cloud Free Tier).
+Он запускает PHP, Nginx, Caddy с автоматическим HTTPS и PostgreSQL. Порт БД не публикуется наружу;
+данные PostgreSQL хранятся в Docker volume.
+
+1. Создай Ubuntu VM и разреши входящий TCP-трафик на порты `80` и `443` в облачном firewall и
+   системном firewall. Для автоматического HTTPS нужен домен или бесплатный DDNS-домен с DNS-записью,
+   указывающей на публичный IP сервера.
+2. По SSH подключись к VM, установи Docker Engine и Docker Compose plugin, затем клонируй репозиторий:
+   ```
+   git clone https://github.com/ObidjonFrontEnd/trello-google-drive-sync.git
+   cd trello-google-drive-sync
+   ```
+3. Создай production-файл окружения и заполни его:
+   ```
+   cp .env.production.example .env.production
+   nano .env.production
+   ```
+   Задай свой `APP_DOMAIN`, сгенерируй уникальные `COOKIE_VALIDATION_KEY`, `DB_PASSWORD` и
+   `ADMIN_PASSWORD`, добавь ключи Trello и Google OAuth. Не коммить `.env.production`.
+4. Запусти сервисы и миграции:
+   ```
+   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+   docker compose --env-file .env.production -f docker-compose.prod.yml exec app php yii migrate --interactive=0
+   ```
+5. В Google OAuth Client добавь `https://<APP_DOMAIN>/oauth/google/callback` как redirect URI.
+   `TRELLO_WEBHOOK_CALLBACK_URL` в `.env.production` должен быть
+   `https://<APP_DOMAIN>/webhook/trello`. После запуска подключи Google Drive и доски через админку.
+
+Автоматический деплой при каждом push не настроен: для обновления на сервере выполни `git pull`, затем
+повтори команду `docker compose ... up -d --build`. Named volume защищает базу от пересборки контейнера,
+но не заменяет резервные копии.
+
 ## Структура проекта
 
 - `components/TrelloClient.php` — обёртка над Trello REST API + проверка подписи вебхука

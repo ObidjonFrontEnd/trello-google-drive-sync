@@ -37,6 +37,9 @@ tests/_support/_generated
 /.vagrant
 # env & secrets
 /.env
+/.env.*
+!/.env.example
+!/.env.production.example
 /config/google-service-account.json
 
 # runtime/assets already covered below by app, but ensure docker leftovers ignored
