@@ -76,7 +76,51 @@ ngrok http 8000
 проверку подписи `X-Trello-Webhook` входящих вызовов. Без него подпись не проверяется — ок для
 локального теста, но для публичного окружения стоит задать.
 
-## Развёртывание на собственном сервере
+## Бесплатный PHP-хостинг без платёжной карты (Alwaysdata)
+
+Для личного тестового проекта можно использовать бесплатный тариф Alwaysdata: на нём доступны PHP и
+PostgreSQL, а адрес `<имя-аккаунта>.alwaysdata.net` обслуживается по HTTPS. Тариф ограничен 1 GB SSD,
+256 MB RAM и ¼ CPU; этого должно хватить для небольшого проекта, но массовая синхронизация может быть
+медленной. Условия и лимиты: [тарифы Alwaysdata](https://www.alwaysdata.com/en/offers/).
+
+1. Зарегистрируй бесплатный аккаунт на [Alwaysdata](https://www.alwaysdata.com/en/register/?p=2012).
+   После регистрации запиши имя аккаунта — оно входит в адрес `https://<имя-аккаунта>.alwaysdata.net`.
+2. В **Databases > PostgreSQL** создай базу и пользователя с полными правами. В **Environment > PHP**
+   выбери PHP 8.3 и проверь, что включены `pdo_pgsql`, `pgsql`, `curl`, `intl`, `mbstring` и `zip`.
+3. В **Web > Sites** создай сайт типа **PHP** с адресом `<имя-аккаунта>.alwaysdata.net` и корнем
+   сайта `/home/<имя-аккаунта>/trello-google-drive-sync/web`. Убедись, что сертификат HTTPS активен.
+4. Подключись к SSH-аккаунту Alwaysdata и клонируй публичный репозиторий:
+   ```
+   git clone https://github.com/ObidjonFrontEnd/trello-google-drive-sync.git
+   cd trello-google-drive-sync
+   ```
+5. Создай `.env` из шаблона и заполни реквизиты своей базы, а также ключи Trello и Google:
+   ```
+   cp .env.alwaysdata.example .env
+   nano .env
+   ```
+   Для PostgreSQL укажи хост `postgresql-<имя-аккаунта>.alwaysdata.net`, порт `5432`, имя базы и
+   пользователя из панели Alwaysdata. Оставь `DB_SSLMODE=require`. Замени cookie-ключ, пароль БД и
+   пароль администратора на уникальные секреты; не отправляй и не коммить `.env`.
+6. Установи зависимости и выполни миграции:
+   ```
+   composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+   mkdir -p runtime web/assets
+   chmod 775 runtime web/assets
+   php yii migrate --interactive=0
+   ```
+   Убедись, что в настройках сайта document root действительно указывает на каталог `web`.
+7. В Google OAuth Client добавь URI `https://<имя-аккаунта>.alwaysdata.net/oauth/google/callback`.
+   В `.env` установи `TRELLO_WEBHOOK_CALLBACK_URL` в
+   `https://<имя-аккаунта>.alwaysdata.net/webhook/trello`. После запуска подключи Google Drive и доски
+   через админку.
+
+Для обновления приложения подключись по SSH, выполни `git pull` и повтори `composer install`; если
+появились новые миграции — снова запусти `php yii migrate --interactive=0`. Тариф предназначен для
+личных проектов, включает 1 GB хранилища и только 3 дня резервных копий. Сохраняй отдельный экспорт
+PostgreSQL.
+
+## Развёртывание на собственном Docker-сервере
 
 Production Compose рассчитан на Linux-сервер с Docker Compose (например, Oracle Cloud Free Tier).
 Он запускает PHP, Nginx, Caddy с автоматическим HTTPS и PostgreSQL. Порт БД не публикуется наружу;

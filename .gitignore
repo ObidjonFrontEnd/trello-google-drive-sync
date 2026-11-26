@@ -40,6 +40,7 @@ tests/_support/_generated
 /.env.*
 !/.env.example
 !/.env.production.example
+!/.env.alwaysdata.example
 /config/google-service-account.json
 
 # runtime/assets already covered below by app, but ensure docker leftovers ignored
