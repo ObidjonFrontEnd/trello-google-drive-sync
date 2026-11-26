@@ -1,0 +1,390 @@
+/*
+ * "Ledger" design system for the sync admin panel.
+ * Vernacular: a document registry / dispatch ledger - manifest rows, status rails,
+ * monospace figures for counts, a stamp-in reveal when a check completes.
+ */
+
+:root {
+    --ledger-paper: #eef0ea;
+    --ledger-paper-raised: #ffffff;
+    --ledger-line: #d7dcd1;
+    --ledger-text: #1b2027;
+    --ledger-text-muted: #5b6370;
+
+    --ledger-brass: #a8731f;
+    --ledger-brass-soft: #f1e2bf;
+    --ledger-forest: #2f6b49;
+    --ledger-forest-soft: #d9ecdf;
+    --ledger-brick: #a2432f;
+    --ledger-brick-soft: #f3d9cf;
+    --ledger-slate: #5b6370;
+    --ledger-slate-soft: #e3e6e0;
+
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --bs-body-bg: var(--ledger-paper);
+    --bs-body-color: var(--ledger-text);
+    --bs-border-color: var(--ledger-line);
+}
+
+/* Retint existing Bootstrap buttons so the rest of the app stays cohesive without rewriting every view. */
+.btn-primary {
+    --bs-btn-bg: var(--ledger-brass);
+    --bs-btn-border-color: var(--ledger-brass);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--ledger-brass) 85%, black);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--ledger-brass) 85%, black);
+    --bs-btn-active-bg: color-mix(in srgb, var(--ledger-brass) 78%, black);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--ledger-brass) 78%, black);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--ledger-brass);
+    --bs-btn-border-color: var(--ledger-brass);
+    --bs-btn-hover-bg: var(--ledger-brass);
+    --bs-btn-hover-border-color: var(--ledger-brass);
+    --bs-btn-active-bg: var(--ledger-brass);
+    --bs-btn-active-border-color: var(--ledger-brass);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--ledger-slate);
+    --bs-btn-border-color: var(--ledger-line);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ledger-slate);
+    --bs-btn-hover-border-color: var(--ledger-slate);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--ledger-forest);
+    --bs-btn-border-color: var(--ledger-forest);
+    --bs-btn-hover-bg: var(--ledger-forest);
+    --bs-btn-hover-border-color: var(--ledger-forest);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--ledger-brick);
+    --bs-btn-border-color: var(--ledger-brick);
+    --bs-btn-hover-bg: var(--ledger-brick);
+    --bs-btn-hover-border-color: var(--ledger-brick);
+}
+
+:root[data-bs-theme='dark'] {
+    --ledger-paper: #171a20;
+    --ledger-paper-raised: #1e222a;
+    --ledger-line: #2c313b;
+    --ledger-text: #e8eae3;
+    --ledger-text-muted: #98a0ab;
+
+    --ledger-brass: #d9a350;
+    --ledger-brass-soft: #3a2f18;
+    --ledger-forest: #6cb98c;
+    --ledger-forest-soft: #16271e;
+    --ledger-brick: #e08268;
+    --ledger-brick-soft: #2e1813;
+    --ledger-slate: #98a0ab;
+    --ledger-slate-soft: #262b33;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--ledger-text);
+}
+
+/* Header is static, not fixed-top - the old overlay offset no longer applies. */
+main > .container {
+    padding: 1.75rem 1rem 2.5rem;
+}
+
+/* ---- masthead: the app's letterhead bar ---- */
+.ledger-masthead {
+    background: #12151b;
+    border-bottom: 1px solid color-mix(in srgb, var(--ledger-brass) 30%, #12151b);
+}
+
+.ledger-masthead .container {
+    height: 3.25rem;
+    gap: 1.75rem;
+}
+
+.ledger-brand {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    color: #f2efe6;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ledger-brand:hover {
+    color: var(--ledger-brass-soft, #f2efe6);
+}
+
+.ledger-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-grow: 1;
+}
+
+.ledger-nav-link {
+    font-size: 0.9rem;
+    color: #b9bfc9;
+    text-decoration: none;
+    padding: 0.3rem 0;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ledger-nav-link:hover {
+    color: #f2efe6;
+}
+
+.ledger-nav-link.is-active {
+    color: #f2efe6;
+    border-bottom-color: var(--ledger-brass);
+}
+
+.ledger-nav-link-button {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+}
+
+.ledger-masthead-end {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: auto;
+}
+
+.ledger-masthead-user {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: #8c93a0;
+}
+
+.ledger-theme-toggle {
+    background: none;
+    border: none;
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    color: #f2efe6;
+    padding: 0.2rem;
+}
+
+.ledger-heading {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.ledger-lede {
+    color: var(--ledger-text-muted);
+    max-width: 62ch;
+    line-height: 1.55;
+}
+
+.ledger-figure {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- panel: a raised card used for the Google Drive status block etc ---- */
+.ledger-panel {
+    background: var(--ledger-paper-raised);
+    border: 1px solid var(--ledger-line);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+}
+
+/* ---- pills: status indicators, replace bootstrap badges on ledger pages ---- */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.pill-ok {
+    color: var(--ledger-forest);
+    background: var(--ledger-forest-soft);
+    border-color: color-mix(in srgb, var(--ledger-forest) 35%, transparent);
+}
+
+.pill-warn {
+    color: var(--ledger-brass);
+    background: var(--ledger-brass-soft);
+    border-color: color-mix(in srgb, var(--ledger-brass) 35%, transparent);
+}
+
+.pill-bad {
+    color: var(--ledger-brick);
+    background: var(--ledger-brick-soft);
+    border-color: color-mix(in srgb, var(--ledger-brick) 35%, transparent);
+}
+
+.pill-muted {
+    color: var(--ledger-text-muted);
+    background: var(--ledger-slate-soft);
+}
+
+/* ---- manifest: the list of board rows (boards page + diagnostics page) ---- */
+.manifest {
+    border: 1px solid var(--ledger-line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--ledger-paper-raised);
+}
+
+.manifest-row {
+    display: grid;
+    grid-template-columns: 4px 1fr auto;
+    align-items: stretch;
+    border-top: 1px solid var(--ledger-line);
+}
+
+.manifest-row:first-child {
+    border-top: none;
+}
+
+.manifest-rail {
+    background: var(--ledger-line);
+    transition: background-color 0.25s ease;
+}
+
+.manifest-rail.is-ok { background: var(--ledger-forest); }
+.manifest-rail.is-warn { background: var(--ledger-brass); }
+.manifest-rail.is-bad { background: var(--ledger-brick); }
+
+.manifest-rail.is-loading {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--ledger-brass) 35%,
+        var(--ledger-brass) 65%,
+        transparent
+    );
+    background-size: 100% 300%;
+    animation: ledger-rail-sweep 1.3s linear infinite;
+}
+
+@keyframes ledger-rail-sweep {
+    from { background-position: 0 100%; }
+    to { background-position: 0 -200%; }
+}
+
+.manifest-main {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    flex-wrap: wrap;
+}
+
+.manifest-name {
+    font-weight: 500;
+    min-width: 11rem;
+}
+
+.manifest-meta {
+    color: var(--ledger-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+}
+
+.manifest-side {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.manifest-detail {
+    grid-column: 1 / -1;
+    border-top: 1px dashed var(--ledger-line);
+}
+
+.manifest-detail table {
+    width: 100%;
+    font-size: 0.9rem;
+}
+
+.manifest-detail th {
+    color: var(--ledger-text-muted);
+    font-weight: 500;
+    text-align: left;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--ledger-line);
+}
+
+.manifest-detail td {
+    padding: 0.45rem 1rem;
+    border-bottom: 1px solid var(--ledger-line);
+    vertical-align: top;
+}
+
+.manifest-detail td:nth-child(2) {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+/* one orchestrated reveal when a board's check result lands - not used on ambient load */
+@media (prefers-reduced-motion: no-preference) {
+    .stamp-in {
+        animation: ledger-stamp-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1.1);
+    }
+}
+
+@keyframes ledger-stamp-in {
+    from {
+        opacity: 0;
+        transform: scale(1.12) rotate(-2deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .manifest-rail.is-loading {
+        animation: none;
+        opacity: 0.55;
+    }
+}
+
+/* ---- overall progress wire for the diagnostics run ---- */
+.ledger-progress {
+    height: 3px;
+    background: var(--ledger-line);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.ledger-progress-fill {
+    height: 100%;
+    background: var(--ledger-brass);
+    transition: width 0.3s ease;
+}
+
+@media (max-width: 576px) {
+    .manifest-row {
+        grid-template-columns: 4px 1fr;
+    }
+
+    .manifest-side {
+        justify-content: flex-start;
+        padding-top: 0;
+    }
+}
