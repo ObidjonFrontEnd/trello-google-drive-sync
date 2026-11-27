@@ -9,6 +9,7 @@ use yii\db\ActiveRecord;
 /**
  * @property int $id
  * @property int $board_id
+ * @property Board|null $board
  * @property string $trello_card_id
  * @property string $trello_list_id
  * @property string $list_name

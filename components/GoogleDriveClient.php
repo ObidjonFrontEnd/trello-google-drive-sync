@@ -187,12 +187,26 @@ class GoogleDriveClient extends Component
         $this->drive()->files->delete($fileId);
     }
 
+    /** Moves a file to the owner's Drive trash so it can be restored. */
+    public function trashFile(string $fileId): void
+    {
+        $this->drive()->files->update($fileId, new DriveFile(['trashed' => true]), ['fields' => 'id, trashed']);
+    }
+
     /** Metadata for a file/folder the connected account can at least view (e.g. a link pasted into a Trello card). */
     public function getFileMeta(string $fileId): array
     {
         $file = $this->drive()->files->get($fileId, ['fields' => 'id, name, mimeType']);
 
         return ['id' => $file->getId(), 'name' => $file->getName(), 'mimeType' => $file->getMimeType()];
+    }
+
+    /** Returns the MD5 checksum for a binary file, or null when Drive has no checksum. */
+    public function getMd5Checksum(string $fileId): string|null
+    {
+        $file = $this->drive()->files->get($fileId, ['fields' => 'id, md5Checksum']);
+
+        return $file->getMd5Checksum();
     }
 
     /** Server-side copy of a file the connected account can view into a folder it owns/can edit. */
@@ -213,13 +227,19 @@ class GoogleDriveClient extends Component
         do {
             $result = $this->drive()->files->listFiles([
                 'q' => sprintf("'%s' in parents and trashed = false", $folderId),
-                'fields' => 'nextPageToken, files(id, name, mimeType)',
+                'fields' => 'nextPageToken, files(id, name, mimeType, md5Checksum, createdTime)',
                 'pageSize' => 1000,
                 'pageToken' => $pageToken,
             ]);
 
             foreach ($result->getFiles() as $file) {
-                $children[] = ['id' => $file->getId(), 'name' => $file->getName(), 'mimeType' => $file->getMimeType()];
+                $children[] = [
+                    'id' => $file->getId(),
+                    'name' => $file->getName(),
+                    'mimeType' => $file->getMimeType(),
+                    'md5Checksum' => $file->getMd5Checksum(),
+                    'createdTime' => $file->getCreatedTime(),
+                ];
             }
 
             $pageToken = $result->getNextPageToken();

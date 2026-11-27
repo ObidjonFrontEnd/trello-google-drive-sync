@@ -294,6 +294,15 @@ class SyncService
         $mimeType = $attachment['mimeType'] ?: 'application/octet-stream';
 
         if ($current !== null) {
+            $currentChecksum = $this->drive->getMd5Checksum($current->gdrive_file_id);
+
+            if ($currentChecksum !== null && hash_equals($currentChecksum, md5($contents))) {
+                $current->trello_attachment_id = $attachment['id'];
+                $current->save(false);
+
+                return;
+            }
+
             $this->archiveOldVersion($card, $current);
         }
 

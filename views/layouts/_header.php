@@ -22,6 +22,12 @@ $items = [
         'url' => ['/diagnostics/index'],
         'visible' => !Yii::$app->user->isGuest,
     ],
+    [
+        'label' => 'Дубликаты',
+        'route' => 'duplicates/index',
+        'url' => ['/duplicates/index'],
+        'visible' => !Yii::$app->user->isGuest,
+    ],
 ];
 ?>
 <header class="ledger-masthead">
